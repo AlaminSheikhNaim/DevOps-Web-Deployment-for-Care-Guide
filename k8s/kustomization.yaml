@@ -1,0 +1,16 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: devops-task
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+  - hpa.yaml
+  - pdb.yaml
+# Local kind workflow uses a locally built image loaded with `kind load docker-image`.
+images:
+  - name: ghcr.io/OWNER/REPO
+    newName: devops-task
+    newTag: "1.0.0"
