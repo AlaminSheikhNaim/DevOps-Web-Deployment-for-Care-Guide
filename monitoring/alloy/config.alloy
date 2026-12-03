@@ -1,0 +1,58 @@
+// Discover every container on the Docker host, tail its logs, enrich and ship to Loki.
+discovery.docker "containers" {
+  host = "unix:///var/run/docker.sock"
+}
+
+discovery.relabel "containers" {
+  targets = discovery.docker.containers.targets
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container"
+  }
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "service"
+  }
+}
+
+loki.source.docker "containers" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.containers.output
+  forward_to = [loki.process.app_json.receiver]
+}
+
+loki.process "app_json" {
+  // Only the app emits JSON; other containers pass through untouched.
+  stage.match {
+    selector = "{service=\"app\"}"
+
+    stage.json {
+      expressions = {
+        level  = "level",
+        path   = "path",
+        status = "status",
+        method = "method",
+      }
+    }
+
+    // LABEL (indexed, low cardinality: ~5 values): level.
+    stage.labels {
+      values = { level = "" }
+    }
+
+    // STRUCTURED METADATA (stored per line, filterable, NOT indexed): path/status/method.
+    stage.structured_metadata {
+      values = { path = "", status = "", method = "" }
+    }
+  }
+
+  forward_to = [loki.write.default.receiver]
+}
+
+loki.write "default" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}
