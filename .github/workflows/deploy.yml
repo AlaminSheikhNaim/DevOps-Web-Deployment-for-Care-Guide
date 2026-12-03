@@ -1,0 +1,58 @@
+name: Deploy (reusable)
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        required: true
+        type: string
+      image:
+        description: Immutable image reference (registry/name@sha256:...)
+        required: true
+        type: string
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # Environment-scoped variables: AWS_ROLE_ARN, AWS_REGION. No secrets needed.
+    environment: ${{ inputs.environment }}
+    steps:
+      - name: Assume AWS role via GitHub OIDC (no static keys)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Deploy through SSM (instance script smoke-tests and rolls back)
+        env:
+          ENVIRONMENT: ${{ inputs.environment }}
+          IMAGE: ${{ inputs.image }}
+        run: |
+          set -euo pipefail
+          instance_id=$(aws ec2 describe-instances \
+            --filters "Name=tag:Project,Values=devops-task" \
+                      "Name=tag:Environment,Values=${ENVIRONMENT}" \
+                      "Name=instance-state-name,Values=running" \
+            --query 'Reservations[0].Instances[0].InstanceId' --output text)
+          [ "$instance_id" != "None" ] || { echo "no running instance for ${ENVIRONMENT}"; exit 1; }
+
+          command_id=$(aws ssm send-command \
+            --instance-ids "$instance_id" \
+            --document-name AWS-RunShellScript \
+            --comment "deploy ${IMAGE}" \
+            --parameters "commands=[\"/usr/local/bin/deploy-app '${IMAGE}'\"]" \
+            --query 'Command.CommandId' --output text)
+
+          # `wait` exits non-zero if the command failed (including an automatic rollback).
+          if ! aws ssm wait command-executed --command-id "$command_id" --instance-id "$instance_id"; then
+            echo "::error::deploy failed or was rolled back; remote output follows"
+            aws ssm get-command-invocation --command-id "$command_id" --instance-id "$instance_id" \
+              --query '{status:Status,out:StandardOutputContent,err:StandardErrorContent}' --output text
+            exit 1
+          fi
+          aws ssm get-command-invocation --command-id "$command_id" --instance-id "$instance_id" \
+            --query StandardOutputContent --output text
