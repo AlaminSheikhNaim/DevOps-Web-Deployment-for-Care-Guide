@@ -1,0 +1,12 @@
+[Unit]
+Description=Host health check (system_health.sh)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/system_health.sh --log-file /var/log/health_log.txt --json
+# Exit 1/2 mean "warning"/"critical", not a script failure.
+SuccessExitStatus=1 2
+NoNewPrivileges=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/log
