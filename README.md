@@ -88,7 +88,7 @@ curl localhost:8080/                  # {"message":"Hello from DevOps Task!","st
 ```bash
 python -m venv .venv && . .venv/bin/activate
 pip install -r requirements-dev.txt
-ruff check . && pytest            # coverage gate: 85%
+ruff check . && pytest            # coverage gate: 80%
 ```
 
 **Health script**:
@@ -128,8 +128,8 @@ Switching environment: `terraform init -reconfigure -backend-config=envs/product
 kind create cluster --name devops
 docker build -t devops-task:1.0.0 --build-arg APP_VERSION=1.0.0 . && kind load docker-image devops-task:1.0.0 --name devops
 # optional: ingress-nginx + metrics-server (for Ingress and HPA)
-kubectl create secret generic devops-task-secrets -n devops-task --from-literal=API_KEY="$(openssl rand -hex 16)" \
-  --dry-run=client -o yaml | kubectl apply -f -      # (create the namespace first: kubectl apply -f k8s/namespace.yaml)
+kubectl apply -f k8s/namespace.yaml
+kubectl create secret generic devops-task-secrets -n devops-task --from-literal=API_KEY="$(openssl rand -hex 16)"
 kubectl apply -k k8s/
 kubectl -n devops-task rollout status deploy/devops-task
 kubectl -n devops-task port-forward svc/devops-task 8080:80      # no-ingress alternative

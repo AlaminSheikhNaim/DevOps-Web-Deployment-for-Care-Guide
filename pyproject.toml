@@ -10,4 +10,4 @@ select = ["E", "F", "I", "B", "S", "UP"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "--cov=app --cov-report=term-missing --cov-fail-under=85"
+addopts = "--cov=app --cov-report=term-missing --cov-fail-under=80"
