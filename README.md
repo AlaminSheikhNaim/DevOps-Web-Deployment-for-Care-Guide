@@ -251,14 +251,3 @@ An ALB (~$17-20 more) and a second AZ instance would be added for real HA; Farga
 * OpenTelemetry tracing to Tempo; SLO-based burn-rate alerts instead of static thresholds.
 * Run the Terraform and the pipeline end to end and attach evidence (see TODOs).
 
-## Note on AI tools
-
-I used an AI assistant (Claude) to draft the code and configuration in this repository, and I reviewed and
-am responsible for it. What the AI-generated work was checked against in the authoring environment:
-the compose files, Kubernetes manifests, workflow files, Prometheus/Loki configs and dashboard JSON were
-parsed/validated as YAML/JSON, `docker compose config` succeeded, and `system_health.sh` was executed and
-its exit codes, JSON output and rotation observed. Not run in that environment: the unit tests, `docker build`,
-shellcheck/hadolint, `terraform validate/plan`, the Kubernetes demo, and the CI workflows. Run them and
-record the results before relying on them.
-
-**CI evidence:** test and build-push (multi-arch build, push to GHCR, signing) pass in GitHub Actions: https://github.com/AlaminSheikhNaim/DevOps-Web-Deployment-for-Care-Guide/actions/runs/47566367090. The deploy jobs fail only because no AWS environment is configured.
