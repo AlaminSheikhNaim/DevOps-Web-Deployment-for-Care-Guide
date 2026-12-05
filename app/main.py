@@ -4,7 +4,7 @@ import logging
 import os
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
@@ -35,7 +35,7 @@ class JsonFormatter(logging.Formatter):
 
     def format(self, record: logging.LogRecord) -> str:
         entry = {
-            "timestamp": datetime.fromtimestamp(record.created, timezone.utc).isoformat(),
+            "timestamp": datetime.fromtimestamp(record.created, UTC).isoformat(),
             "level": record.levelname.lower(),
             "message": record.getMessage(),
             "env": ENVIRONMENT,
@@ -49,8 +49,16 @@ class JsonFormatter(logging.Formatter):
         return json.dumps(entry)
 
 
+class DynamicStdoutHandler(logging.StreamHandler):
+    """Use the current stdout so pytest can capture log output."""
+
+    def emit(self, record: logging.LogRecord) -> None:
+        self.stream = sys.stdout
+        super().emit(record)
+
+
 def configure_logging() -> logging.Logger:
-    handler = logging.StreamHandler(sys.stdout)
+    handler = DynamicStdoutHandler()
     handler.setFormatter(JsonFormatter())
     logger = logging.getLogger("app")
     logger.handlers = [handler]

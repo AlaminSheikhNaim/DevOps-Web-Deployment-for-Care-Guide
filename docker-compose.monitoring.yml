@@ -63,7 +63,7 @@ services:
       - --collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)
     pid: host                     # process/cpu stats of the host, not the container
     volumes:
-      - /:/host:ro,rslave         # read-only view of the host filesystem for disk metrics
+      - /:/host:ro         # read-only view of the host filesystem for disk metrics
     networks: [monitoring]
     deploy:
       resources:
