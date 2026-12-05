@@ -260,3 +260,5 @@ parsed/validated as YAML/JSON, `docker compose config` succeeded, and `system_he
 its exit codes, JSON output and rotation observed. Not run in that environment: the unit tests, `docker build`,
 shellcheck/hadolint, `terraform validate/plan`, the Kubernetes demo, and the CI workflows. Run them and
 record the results before relying on them.
+
+**CI evidence:** test and build-push (multi-arch build, push to GHCR, signing) pass in GitHub Actions: https://github.com/AlaminSheikhNaim/DevOps-Web-Deployment-for-Care-Guide/actions/runs/47566367090. The deploy jobs fail only because no AWS environment is configured.
