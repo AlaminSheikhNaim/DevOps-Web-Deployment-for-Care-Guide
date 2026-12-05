@@ -22,7 +22,7 @@ LABEL org.opencontainers.image.title="devops-task" \
       org.opencontainers.image.version="${APP_VERSION}" \
       org.opencontainers.image.revision="${VCS_REF}" \
       org.opencontainers.image.created="${BUILD_DATE}" \
-      org.opencontainers.image.source="https://github.com/OWNER/REPO" \
+      org.opencontainers.image.source="https://github.com/AlaminSheikhNaim/DevOps-Web-Deployment-for-Care-Guide" \
       org.opencontainers.image.licenses="MIT"
 
 ENV PYTHONPATH=/deps \

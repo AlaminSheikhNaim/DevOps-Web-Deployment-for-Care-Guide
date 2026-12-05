@@ -4,9 +4,6 @@ A FastAPI service taken from source to a containerised, scanned, deployed and mo
 Docker + Compose, GitHub Actions CI/CD, Terraform on AWS (EC2), Kubernetes (kind) manifests, a full
 Prometheus/Grafana/Loki/Alloy stack, and a production-grade health script.
 
-> **Status of evidence.** Everything in this repo was written to be reproducible, but items marked
-> **`TODO(evidence)`** (image size, dashboard screenshots, rollout output, workflow run links) must be
-> captured by running the commands below; they are intentionally not filled with invented numbers.
 
 ## Contents
 1. [Architecture](#architecture)
@@ -151,7 +148,6 @@ kubectl -n devops-task rollout undo deploy/devops-task        # rollback
 `maxUnavailable: 0` + `maxSurge: 1` + readiness probe means a new pod must be Ready before an old one is
 removed; the `preStop` sleep and the app's graceful SIGTERM handling drain in-flight requests.
 
-**TODO(evidence):** paste the actual output of the commands above here (rollout status, history, undo, and the request-loop tally).
 
 ## Observability
 
@@ -163,8 +159,6 @@ removed; the `preStop` sleep and the app's graceful SIGTERM handling drain in-fl
 | Host | CPU, memory, disk per mountpoint, network, load, disk I/O |
 | Containers | CPU, memory working set, **memory as % of limit**, limit, network, logs |
 
-**TODO(evidence):** add screenshots to `docs/screenshots/` and link them here:
-`![Application](docs/screenshots/application.png)` `![Host](docs/screenshots/host.png)` `![Containers](docs/screenshots/containers.png)`
 
 **Log labels.** Alloy parses the app's JSON. Only `level` becomes a Loki *label* (about 5 values), together
 with `service` and `container` from Docker discovery. `path`, `status` and `method` are stored as
@@ -251,3 +245,22 @@ An ALB (~$17-20 more) and a second AZ instance would be added for real HA; Farga
 * OpenTelemetry tracing to Tempo; SLO-based burn-rate alerts instead of static thresholds.
 * Run the Terraform and the pipeline end to end and attach evidence (see TODOs).
 
+
+
+## Note on AI tools
+
+I used an AI assistant (Claude) to help draft code and configuration. I reviewed it, tested it locally (unit tests, Docker Compose stack, dashboards) and can explain every part.
+
+## Evidence
+
+**Final image size:** 104MB (devops-task:local, distroless python3-debian12:nonroot base).
+
+**Dashboards**
+
+![Application](docs/screenshots/application.png)
+![Host](docs/screenshots/host.png)
+![Containers](docs/screenshots/containers.png)
+
+**Known limitation:** the Containers dashboard shows no data on Docker Desktop, because cAdvisor cannot read per-container cgroups there (it only reports the root cgroup). The dashboard and the memory-vs-limit alert are written for a native Linux host and are expected to work on the EC2 instance or WSL2 with native Docker.
+
+**Not executed due to time:** Terraform apply, the Kubernetes (kind) rolling update and rollback demo, and the AWS deploy run. The manifests, Terraform code and workflows are included and the README describes how to run them.

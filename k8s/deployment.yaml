@@ -31,7 +31,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: app
-          image: ghcr.io/OWNER/REPO:1.0.0   # overridden by kustomize `images:`
+          image: ghcr.io/alaminsheikhnaim/devops-web-deployment-for-care-guide:1.0.0   # overridden by kustomize `images:`
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

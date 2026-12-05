@@ -41,7 +41,7 @@ variable "log_retention_days" {
 variable "initial_image" {
   description = "Image started by user data before the first pipeline deploy."
   type        = string
-  default     = "ghcr.io/OWNER/REPO:latest"
+  default     = "ghcr.io/alaminsheikhnaim/devops-web-deployment-for-care-guide:latest"
 }
 
 variable "github_repo" {

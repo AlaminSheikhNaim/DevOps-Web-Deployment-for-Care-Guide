@@ -11,6 +11,6 @@ resources:
   - pdb.yaml
 # Local kind workflow uses a locally built image loaded with `kind load docker-image`.
 images:
-  - name: ghcr.io/OWNER/REPO
+  - name: ghcr.io/alaminsheikhnaim/devops-web-deployment-for-care-guide
     newName: devops-task
     newTag: "1.0.0"
